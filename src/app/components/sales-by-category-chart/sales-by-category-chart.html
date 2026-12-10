@@ -1,0 +1,87 @@
+<div class="p-6 bg-gray-50 rounded-3xl shadow-sm min-h-105">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div>
+      <h2 class="text-2xl font-semibold text-gray-800">Sales by Category</h2>
+      <p class="text-sm text-gray-500">Track category sales distribution</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      @for (option of periodOptions; track $index) {
+      <button (click)="selectPeriod(option.value)" class="px-3 py-2 text-sm rounded-full transition
+               border
+               hover:bg-indigo-600 hover:text-white
+               focus:outline-none" [ngClass]="{ 'bg-indigo-600 text-white': selectedPeriod === option.value }">
+        {{ option.label }}
+      </button>
+      }
+
+    </div>
+  </div>
+  @if (chartDataRef?.hasValue()) {
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="p-4 bg-white rounded-2xl shadow-sm">
+      <div class="text-xs text-gray-500">Total Sales</div>
+      <div class="text-2xl font-semibold text-gray-900">${{ totalSales | number }}</div>
+      <div class="text-sm text-gray-500 mt-2">for {{ selectedPeriodLabel }}</div>
+    </div>
+    <div class="p-4 bg-white rounded-2xl shadow-sm">
+      <div class="text-xs text-gray-500">Top Category</div>
+      <div class="text-xl font-semibold text-gray-900">{{ topCategory.label }}</div>
+      <div class="text-sm text-green-600 mt-2"> {{ topCategory.value | number }} sales</div>
+    </div>
+    <div class="p-4 bg-white rounded-2xl shadow-sm">
+      <div class="text-xs text-gray-500">Growth</div>
+      <div class="text-xl font-semibold text-gray-900">{{ growthLabel }}</div>
+      <div class="text-sm text-gray-500 mt-2">Compared to previous period</div>
+    </div>
+    <div class="p-4 bg-white rounded-2xl shadow-sm">
+      <div class="text-xs text-gray-500">Categories</div>
+      <div class="text-xl font-semibold text-gray-900">{{ categoryCount }}</div>
+      <div class="text-sm text-gray-500 mt-2">Active segments</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
+      <div>
+        <div class="text-sm text-gray-500">Category share</div>
+        <div class="text-lg font-semibold text-gray-900">{{ selectedPeriodLabel }} sales distribution</div>
+      </div>
+      <div class="text-xs text-gray-500">Doughnut chart</div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6">
+      <div class="h-72">
+        <canvas baseChart [data]="doughnutChartData" [options]="doughnutChartOptions" [type]="'doughnut'"
+          class="w-full h-full"></canvas>
+      </div>
+
+      <div class="space-y-3">
+        @for (item of categoryDetails; track $index) {
+        <div class="p-4 border border-gray-200 rounded-3xl bg-gray-50">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-600">{{ item.label }}</span>
+            <span class="text-sm font-semibold text-gray-900">{{ item.value | number }}</span>
+          </div>
+          <div class="h-2 mt-3 rounded-full bg-gray-200 overflow-hidden">
+            <div class="h-full rounded-full bg-indigo-500" [style.width.%]="item.percentage"></div>
+          </div>
+          <div class="text-xs text-gray-500 mt-2">{{ item.percentage }}%</div>
+        </div>
+        }
+
+      </div>
+    </div>
+  </div>
+  }
+  @else if (chartDataRef?.error()) {
+  <h1 class="text-2xl">Error loading chart data</h1>
+  }
+  @else {
+  <div class="flex items-center justify-center p-4 w-full h-100">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  }
+
+</div>

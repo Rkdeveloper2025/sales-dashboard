@@ -1,0 +1,60 @@
+<div class="p-6 bg-gray-50 min-h-80 rounded-3xl">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-semibold text-gray-800">Monthly Revenue Trends</h2>
+      <p class="text-sm text-gray-500">Overview of revenue per month</p>
+    </div>
+    <div class="mt-4 md:mt-0 flex items-center space-x-3">
+      <label class="text-sm text-gray-600">Year</label>
+      <select class="border border-gray-200 rounded px-3 py-1 text-sm bg-white">
+        <option>2026</option>
+        <option>2025</option>
+      </select>
+      <button class="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700">Export CSV</button>
+    </div>
+  </div>
+  @if (chartDataRef.hasValue()) {
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="p-4 bg-white rounded-3xl shadow-sm">
+      <div class="text-xs text-gray-500">Total Revenue</div>
+      <div class="text-xl font-bold text-gray-900">${{(revenueKpi().totalRevenue / 1000).toFixed(1)}}K</div>
+      <div class="text-sm text-green-600 mt-1">+8.4% vs last year</div>
+    </div>
+    <div class="p-4 bg-white rounded-3xl shadow-sm">
+      <div class="text-xs text-gray-500">Avg / Month</div>
+      <div class="text-xl font-bold text-gray-900">${{(revenueKpi().averageRevenue / 1000).toFixed(1)}}K</div>
+    </div>
+    <div class="p-4 bg-white rounded-3xl shadow-sm">
+      <div class="text-xs text-gray-500">Highest Month</div>
+      <div class="text-xl font-bold text-gray-900">{{revenueKpi().highestMonth.month}} — ${{(revenueKpi().highestMonth.revenue / 1000).toFixed(1)}}K</div>
+    </div>
+    <div class="p-4 bg-white rounded-3xl shadow-sm">
+      <div class="text-xs text-gray-500">Lowest Month</div>
+      <div class="text-xl font-bold text-gray-900">{{revenueKpi().lowestMonth.month}} — ${{(revenueKpi().lowestMonth.revenue / 1000).toFixed(1)}}K</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow p-4">
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-sm text-gray-600">Revenue (USD)</div>
+      <div class="text-xs text-gray-500">Monthly</div>
+    </div>
+    <div class="w-full">
+      <canvas baseChart
+              [data]="lineChartData"
+              [options]="lineChartOptions"
+              [type]="'line'"
+              class="w-full h-full"></canvas>
+    </div>
+  </div>
+}
+@else if (chartDataRef.error()) {
+  <h1 class="text-2xl">Error loading chart data</h1>
+}
+@else {
+  <div class="flex items-center justify-center p-4 w-full h-100">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+  
+}
+</div>
